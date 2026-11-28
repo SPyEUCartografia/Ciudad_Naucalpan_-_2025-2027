@@ -68,10 +68,10 @@
 
 	var fullscreenAPI = getFullscreenAPI();
 
-	function isNativeFullscreen() {
+	function isNativeFullscreen(element) {
 		return Boolean(
 			fullscreenAPI &&
-			document[fullscreenAPI.element]
+			document[fullscreenAPI.element] === element
 		);
 	}
 
@@ -85,7 +85,7 @@
 			position: 'topleft',
 
 			title: 'Activar pantalla completa',
-			titleCancel: 'Salir de pantalla completa',
+			titleCancel: 'Apagar Pantalla completa',
 
 			forceSeparateButton: false,
 			forcePseudoFullscreen: false,
@@ -137,9 +137,14 @@
 			// Detectar también cambios de pantalla completa
 			// realizados mediante el teclado o el navegador.
 			if (fullscreenAPI) {
+				// Conservar la referencia vinculada para que "this"
+				// apunte al control Leaflet y pueda retirarse en onRemove.
+				this._boundFullscreenChange =
+					this._handleFullscreenChange.bind(this);
+
 				document.addEventListener(
 					fullscreenAPI.change,
-					this._handleFullscreenChange,
+					this._boundFullscreenChange,
 					false
 				);
 			}
@@ -170,12 +175,13 @@
 				this
 			);
 
-			if (fullscreenAPI) {
+			if (fullscreenAPI && this._boundFullscreenChange) {
 				document.removeEventListener(
 					fullscreenAPI.change,
-					this._handleFullscreenChange,
+					this._boundFullscreenChange,
 					false
 				);
+				this._boundFullscreenChange = null;
 			}
 
 			if (map.fullscreenControl === this) {
@@ -243,10 +249,12 @@
 					try {
 						var result = request.call(element);
 
-						if (result && typeof result.catch === 'function') {
-							result.catch(function () {
-								this._enterPseudoFullscreen(element);
-							}.bind(this));
+						if (result && typeof result.then === 'function') {
+							result.then(function () {
+								this._handleFullscreenChange();
+						}.bind(this)).catch(function () {
+							this._enterPseudoFullscreen(element);
+						}.bind(this));
 						}
 
 						return;
@@ -266,13 +274,17 @@
 			if (
 				fullscreenAPI &&
 				!this.options.forcePseudoFullscreen &&
-				isNativeFullscreen()
+				isNativeFullscreen(element)
 			) {
 				try {
 					var result = document[fullscreenAPI.exit]();
 
-					if (result && typeof result.catch === 'function') {
-						result.catch(function () {
+					// Sincronizar el estado cuando el navegador confirma
+					// la salida. El evento fullscreenchange también lo actualiza.
+					if (result && typeof result.then === 'function') {
+						result.then(function () {
+							this._handleFullscreenChange();
+						}.bind(this)).catch(function () {
 							this._exitPseudoFullscreen(element);
 						}.bind(this));
 					}
@@ -342,6 +354,12 @@
 
 			var isFullscreen =
 				document[fullscreenAPI.element] === element;
+
+			// Evitar que quede activa la clase de pantalla completa simulada
+			// después de salir del modo nativo.
+			if (!isFullscreen) {
+				L.DomUtil.removeClass(element, 'leaflet-pseudo-fullscreen');
+			}
 
 			this._setFullscreenState(isFullscreen);
 		},
