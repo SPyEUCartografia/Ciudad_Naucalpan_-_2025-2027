@@ -20,13 +20,13 @@ let map = L.map('map', {
         titleCancel: 'Apagar Pantalla completa'
     }
 });
-map.on('Activar Pantalla completa',
-    function () {
-        if (window.console) window.console.log('Activar Pantalla completa');
+// EVENTOS DEL CONTROL DE PANTALLA COMPLETA //
+map.on('enterFullscreen', function () {
+    if (window.console) console.log('Pantalla completa activada');
 });
-map.on('Apagar Pantalla completa',
-    function () {
-        if (window.console) window.console.log('Apagar Pantalla completa');
+
+map.on('exitFullscreen', function () {
+    if (window.console) console.log('Pantalla completa desactivada');
 });
 let toggleFullscreen = function () {
 map.toggleFullscreen();
