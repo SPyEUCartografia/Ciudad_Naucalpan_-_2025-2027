@@ -1,0 +1,45 @@
+/*
+ * Control.ResetView.css
+ * Estilos del control para restablecer la vista del mapa.
+ *
+ * El icono SVG se encuentra en:
+ *   Plantilla/Icon/Control.ResetView.svg
+ */
+
+.leaflet-control-resetview {
+    border: 2px solid rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    background: #fff;
+    background-clip: padding-box;
+}
+
+.leaflet-control-resetview-button {
+    display: block;
+    width: 30px;
+    height: 30px;
+    background-color: #fff;
+    background-image: url("../Icon/Control.ResetView.svg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 20px 20px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.leaflet-control-resetview-button:hover {
+    background-color: #f4f4f4;
+}
+
+.leaflet-control-resetview-button:focus {
+    outline: 2px solid #3388ff;
+    outline-offset: -2px;
+}
+
+.leaflet-control-resetview-button:active {
+    background-color: #e8e8e8;
+}
+
+.leaflet-control-resetview-button.leaflet-disabled {
+    cursor: default;
+    opacity: 0.6;
+}
