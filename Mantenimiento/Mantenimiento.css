@@ -1,0 +1,90 @@
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #ffffff;
+      background: linear-gradient(0deg, #000000, #006666, #00BBC0);
+      padding: 20px;
+    }
+    .container {
+      max-width: 650px;
+      width: 100%;
+    }
+    .icon {
+      font-size: 75px;
+      margin-bottom: 25px;
+      animation: float 3s ease-in-out infinite;
+    }
+    .icon img {
+    width: 250px;
+    height: 250px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    }
+    h1 {
+      font-size: clamp(35px, 7vw, 60px);
+      margin-bottom: 20px;
+    }
+    p {
+      font-size: 18px;
+      line-height: 1.6;
+      color: #ffffff;
+      margin-bottom: 40px;
+    }
+    .progress {
+      width: 100%;
+      height: 9px;
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-bar {
+      width: 75%;
+      height: 100%;
+      background: #00FBFF;
+      border-radius: 20px;
+      animation: load 2s ease;
+    }
+    .status {
+      font-size: 13px;
+      color: #00FBFF;
+      letter-spacing: 2px;
+      margin-bottom: 35px;
+    }
+    .contact {
+      display: inline-block;
+      padding: 13px 28px;
+      border-radius: 30px;
+      background: #00FBFF;
+      color: #000000;
+      font-weight: bold;
+      text-decoration: none;
+      transition: .3s;
+    }
+    .contact:hover {
+      background: #ffffff;
+      transform: translateY(-3px);
+    }
+    footer {
+      margin-top: 55px;
+      font-size: 13px;
+      color: #00FBFF;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    @keyframes load {
+      from { width: 0; }
+      to { width: 75%; }
+    }
