@@ -31,17 +31,8 @@ map.on('exitFullscreen', function () {
 let toggleFullscreen = function () {
 map.toggleFullscreen();
 };
-// TITULO //
-let info = L.control();
-    info.onAdd = function (map) {
-            this._div = L.DomUtil.create('div', 'info');
-            this.update();
-        return this._div;
-        };
-        info.update = function (props) {
-            this._div.innerHTML = `<h3>NAUCALPAN DE JUÁREZ - USO DE SUELO NORMATIVO</h3>`;
-        };
-        info.addTo(map);
+// TITULO INTEGRADO EN EL PANEL DE CAPAS //
+// El encabezado se configura mediante la opción title de Panel Layers.
 // SIDEPANEL CARACTERISITCAS//
 let sidepanelLeft = L.control.sidepanel('mySidepanelLeft', {
     tabsPosition: 'left',
@@ -91,7 +82,7 @@ let AG01 = L.geoJson(ag_01, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
 
 let AV01 = L.geoJson(av_01, {style: function (feature){
     return {
@@ -122,7 +113,7 @@ let AV01 = L.geoJson(av_01, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
     
 let CA01 = L.geoJson(ca_01, {style: function (feature){
     return {
@@ -153,7 +144,7 @@ let CA01 = L.geoJson(ca_01, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
     
 let CU01 = L.geoJson(cu_01, {style: function (feature){
     return {
@@ -184,7 +175,7 @@ let CU01 = L.geoJson(cu_01, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
 
 let EQ01 = L.geoJson(e_01, {style: function (feature){
     return {
@@ -215,7 +206,7 @@ let EQ01 = L.geoJson(e_01, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
 
 let EQ02 = L.geoJson(e_02, {style: function (feature){
     return {
@@ -246,7 +237,7 @@ let EQ02 = L.geoJson(e_02, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
     
 let EQ03 = L.geoJson(e_03, {style: function (feature){
     return {
@@ -277,7 +268,7 @@ let EQ03 = L.geoJson(e_03, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
     
 let HA01 = L.geoJson(h_01, {style: function (feature){
     return {
@@ -308,7 +299,7 @@ let HA01 = L.geoJson(h_01, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
     
 let HA0201 = L.geoJson(h_02_01, {style: function (feature){
     return {
@@ -339,7 +330,7 @@ let HA0201 = L.geoJson(h_02_01, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
 
 let HA0202 = L.geoJson(h_02_02, {style: function (feature){
     return {
@@ -370,7 +361,7 @@ let HA0202 = L.geoJson(h_02_02, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
 
 let HA0203 = L.geoJson(h_02_03, {style: function (feature){
     return {
@@ -401,7 +392,7 @@ let HA0203 = L.geoJson(h_02_03, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
 
 let HA0204 = L.geoJson(h_02_04, {style: function (feature){
     return {
@@ -432,7 +423,7 @@ let HA0204 = L.geoJson(h_02_04, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
 
 let HA0205 = L.geoJson(h_02_05, {style: function (feature){
     return {
@@ -463,7 +454,7 @@ let HA0205 = L.geoJson(h_02_05, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
 
 let HA03 = L.geoJson(h_03, {style: function (feature){
     return {
@@ -494,7 +485,7 @@ let HA03 = L.geoJson(h_03, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
     
 let IN01 = L.geoJson(ind_01, {style: function (feature){
     return {
@@ -525,7 +516,7 @@ let IN01 = L.geoJson(ind_01, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
 
 let NA01 = L.geoJson(nat_01, {style: function (feature){
     return {
@@ -556,7 +547,7 @@ let NA01 = L.geoJson(nat_01, {style: function (feature){
             "</td></tr><tr><td>Altura máxima en metros sobre el nivel de desplante: " + layer.feature.properties.AMC_02 +
             "</td></tr><tr><td>CUS: Coeficiente máximo de Utilización del Suelo (Intensidad Máxima de Construcción): " + layer.feature.properties.SMC_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
 
 let CRU01 = L.geoJSON(cru_01, {style: function (feature){
     switch(String(feature.properties['CVEUDS_01'])) {
@@ -609,59 +600,84 @@ let CRU01 = L.geoJSON(cru_01, {style: function (feature){
             "</td></tr><tr><td>Clave Uso de Suelo Normativo: " + layer.feature.properties.CVEUDS_01 +
             "</td></tr><tr><td>Descripción del Uso de Suelo Normativo: " + layer.feature.properties.NOMUDS_01 +
             "</td></tr></table>"
-    }).addTo(map);
+    });
 
     let LIMIT03 = L.geoJson(lim_03, {style: function (feature){
         return {
             weight: 1.5,
             opacity: 1,
             color: '#666666',
-        };}}).addTo(map);
+        };}});
     
     let LIMIT02 = L.geoJson(lim_02, {style: function (feature){
         return {
             weight: 2.5,
             opacity: 1,
             color: '#404040',
-        };}}).addTo(map);
+        };}});
     
     let LIMIT01 = L.geoJson(lim_01, {style: function (feature){
         return {
             weight: 3.5,
             opacity: 1,
             color: '#000000',
-        };}}).addTo(map);
+        };}});
 
-// ACTIVAR CAPAS //
-let baseLayers = {
-        'OpenStreetMap Humanitarian': hdm,
-        'OpenStreetMap Standard': osm,
-        'ESRI Satelital': esrisat,
-        'ESRI Dark Basemap': esrigray,
-    };               
-let overlays = {
-        "Agrícola": AG01,
-        "Área Verde": AV01,
-        "Cuerpos de Agua": CA01,
-        "Natural": NA01,
-        "Centros Urbanos": CU01,
-        "Equipamiento": EQ01,
-        "Equipamiento Especial": EQ02,
-        "Habitacional Densidad Alta a Muy Alta": HA01,
-        "Habitacional Densidad Media - Del Distrito 01 - Distrito 03": HA0201,
-        "Habitacional Densidad Media - Del Distrito 04 - Distrito 06": HA0202,
-        "Habitacional Densidad Media - Del Distrito 07 - Distrito 08": HA0203,
-        "Habitacional Densidad Media - Distrito 09": HA0204,
-        "Habitacional Densidad Media - Del Distrito 10 - Distrito 27": HA0205,
-        "Habitacional Densidad Baja a Muy Baja": HA03,
-        "Industria": IN01,
-        "Infraestructura": EQ03,
-        "Corredores Urbanos": CRU01,
-        "Delimitación Administrativa - IGECEM": LIMIT01,
-        "Delimitación Distritos - Plan Municipal": LIMIT02,
-        "Delimitación Comunidades - Bando Municipal": LIMIT03,
-    };
-let layerControl = L.control.layers(baseLayers, overlays, {collapsed: false,}).addTo(map);
+// ACTIVAR CAPAS - PANEL LAYERS (STEFANO CUDINI) //
+// CAPAS BASE //
+let baseLayers = [
+    { name: 'OpenStreetMap Humanitarian', layer: hdm },
+    { name: 'OpenStreetMap Standard', layer: osm },
+    { name: 'ESRI Satelital', layer: esrisat },
+    { name: 'ESRI Dark Basemap', layer: esrigray },
+];
+
+// CAPAS TEMÁTICAS Y DE REFERENCIA //
+let overlays = [
+    {
+        group: 'Uso de Suelo Normativo',
+        collapsed: true,
+        layers: [
+            { name: 'Agrícola', layer: AG01 },
+            { name: 'Área Verde', layer: AV01 },
+            { name: 'Cuerpos de Agua', layer: CA01 },
+            { name: 'Natural', layer: NA01 },
+            { name: 'Centros Urbanos', layer: CU01 },
+            { name: 'Equipamiento', layer: EQ01 },
+            { name: 'Equipamiento Especial', layer: EQ02 },
+            { name: 'Habitacional Densidad Alta a Muy Alta', layer: HA01 },
+            { name: 'Habitacional Densidad Media - Del Distrito 01 - Distrito 03', layer: HA0201 },
+            { name: 'Habitacional Densidad Media - Del Distrito 04 - Distrito 06', layer: HA0202 },
+            { name: 'Habitacional Densidad Media - Del Distrito 07 - Distrito 08', layer: HA0203 },
+            { name: 'Habitacional Densidad Media - Distrito 09', layer: HA0204 },
+            { name: 'Habitacional Densidad Media - Del Distrito 10 - Distrito 27', layer: HA0205 },
+            { name: 'Habitacional Densidad Baja a Muy Baja', layer: HA03 },
+            { name: 'Industria', layer: IN01 },
+            { name: 'Infraestructura', layer: EQ03 },
+            { name: 'Corredores Urbanos', layer: CRU01 },
+        ]
+    },
+    {
+        group: 'Límites y Delimitaciones',
+        collapsed: true,
+        layers: [
+            { name: 'Delimitación Administrativa - IGECEM', layer: LIMIT01 },
+            { name: 'Delimitación Distritos - Plan Municipal', layer: LIMIT02 },
+            { name: 'Delimitación Comunidades - Bando Municipal', layer: LIMIT03 },
+        ]
+    }
+];
+
+// CONTROL UNIFICADO: TITULO + PANEL DE CAPAS //
+// El título forma parte del encabezado del mismo control.
+// El título y el panel permanecen siempre visibles y desplegados.
+// CONTROL UBICADO EN LA ESQUINA SUPERIOR DERECHA //
+let layerControl = L.control.panelLayers(baseLayers, overlays, {
+    position: 'topright',
+    title: 'NAUCALPAN DE JUÁREZ - USO DE SUELO NORMATIVO',
+    collapsed: false,
+    collapsibleGroups: true
+}).addTo(map);
 // RESET VIEW (REGRESAR VISTA IN INICIAL) //
 L.control.resetView({
     position: "topleft",
