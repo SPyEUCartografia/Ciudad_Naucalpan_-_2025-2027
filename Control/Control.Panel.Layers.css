@@ -1,0 +1,335 @@
+/* ============================================================
+   LEAFLET PANEL LAYERS
+   Hoja de estilos del complemento de Stefano Cudini.
+   Adaptación para el geovisor Plantilla:
+   - Panel fijo y siempre desplegado.
+   - Título integrado en el panel.
+   - Ancho de 400 px.
+   - Altura del 100 % del mapa.
+   - Desplazamiento vertical independiente para la lista.
+   ============================================================ */
+
+
+/* ============================================================
+   1. ESTRUCTURA Y VISIBILIDAD DEL PANEL
+   ============================================================ */
+
+/* El contenedor superior derecho ocupa la altura del mapa.
+   Este ajuste supone que Panel Layers es el control ubicado
+   en esa posición. */
+.leaflet-top.leaflet-right {
+    height: 100%;
+}
+
+.leaflet-top.leaflet-right .leaflet-panel-layers {
+    margin: 0;
+}
+
+/* Dimensiones y distribución general del panel */
+.leaflet-panel-layers,
+.leaflet-panel-layers.expanded {
+    display: flex;
+    flex-direction: column;
+
+    width: 400px;
+    min-width: 350px;
+    height: calc(100% - 20px);
+    max-height: calc(100% - 20px);
+
+    box-sizing: border-box;
+    padding: 4px;
+
+    overflow: hidden;
+}
+
+/* Mantener visible la lista tanto si el complemento añade
+   la clase expanded como si cambia su estado visual. */
+.leaflet-panel-layers .leaflet-panel-layers-list,
+.leaflet-panel-layers.expanded .leaflet-panel-layers-list {
+    display: block;
+}
+
+/* Evitar que los estilos de contraído oculten el contenido */
+.leaflet-panel-layers:not(.expanded) .leaflet-panel-layers-title>span,
+.leaflet-panel-layers:not(.expanded) .leaflet-panel-layers-selector,
+.leaflet-panel-layers:not(.expanded) .leaflet-panel-layers-grouplabel {
+    display: initial;
+}
+
+/* Separador entre elementos */
+.leaflet-panel-layers-separator {
+    clear: both;
+}
+
+
+/* ============================================================
+   2. ELEMENTOS Y SELECTORES DE CAPAS
+   ============================================================ */
+
+.leaflet-panel-layers-item .leaflet-panel-layers-title {
+    display: block;
+    float: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.leaflet-panel-layers-title .leaflet-panel-layers-selector {
+    float: right;
+}
+
+.leaflet-panel-layers-group {
+    position: relative;
+    width: auto;
+    height: auto;
+    clear: both;
+    overflow: hidden;
+}
+
+.leaflet-panel-layers-icon {
+    float: left;
+    text-align: center;
+}
+
+
+/* ============================================================
+   3. GRUPOS DESPLEGABLES
+   Los grupos internos conservan su comportamiento original.
+   ============================================================ */
+
+.leaflet-panel-layers-group.collapsible:not(.expanded) {
+    height: 20px;
+}
+
+.leaflet-panel-layers-group.collapsible:not(.expanded) .leaflet-panel-layers-grouplabel {
+    height: 20px;
+    overflow: hidden;
+}
+
+.leaflet-panel-layers-group.collapsible:not(.expanded) .leaflet-panel-layers-item {
+    display: none;
+}
+
+.leaflet-panel-layers-group.collapsible .leaflet-panel-layers-grouplabel {
+    display: block;
+    cursor: pointer;
+
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+
+/* ============================================================
+   4. LISTA DE CAPAS
+   La lista ocupa el espacio restante y tiene scroll propio.
+   ============================================================ */
+
+.leaflet-panel-layers-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.leaflet-panel-layers-item {
+    display: block;
+    height: auto;
+    min-height: 20px;
+    clear: both;
+    white-space: nowrap;
+
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+.leaflet-panel-layers-overlays .leaflet-panel-layers-item {
+    display: block;
+    width: auto;
+
+    white-space: pre-wrap;
+    white-space: -moz-pre-wrap;
+    white-space: -pre-wrap;
+    white-space: -o-pre-wrap;
+    word-wrap: break-word;
+}
+
+.leaflet-panel-layers-base .leaflet-panel-layers-selector {
+    float: left;
+}
+
+.leaflet-panel-layers-overlays .leaflet-panel-layers-selector {
+    float: right;
+}
+
+.leaflet-panel-layers.expanded .leaflet-panel-layers-overlays input {
+    display: block;
+}
+
+.leaflet-control-layers-selector {
+    float: left;
+}
+
+
+/* ============================================================
+   5. CASILLA DE SELECCIÓN DE GRUPO
+   ============================================================ */
+
+.leaflet-panel-layers-grouplabel .leaflet-panel-layers-selector {
+    visibility: hidden;
+    position: absolute;
+    top: 1px;
+    right: 7px;
+}
+
+.leaflet-panel-layers-group:hover .leaflet-panel-layers-selector {
+    visibility: visible;
+}
+
+
+/* ============================================================
+   6. ESTILOS VISUALES DEL PANEL
+   ============================================================ */
+
+.leaflet-panel-layers {
+    background: rgba(255, 255, 255, 0.5);
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.3);
+}
+
+.leaflet-panel-layers-selector {
+    position: relative;
+    top: 1px;
+    margin-top: 2px;
+}
+
+.leaflet-panel-layers-separator {
+    height: 8px;
+    margin: 12px 4px 0 4px;
+    border-top: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+.leaflet-panel-layers-margin {
+    height: 25px;
+}
+
+.leaflet-panel-layers-icon {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    background: #fff;
+}
+
+.leaflet-panel-layers-group.collapsible .leaflet-panel-layers-icon:first-child {
+    min-width: 20px;
+    font-size: 16px;
+    text-align: center;
+    background: none;
+}
+
+.leaflet-panel-layers-group {
+    padding: 2px 4px;
+    margin-bottom: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 3px;
+}
+
+.leaflet-panel-layers-overlays .leaflet-panel-layers-item {
+    margin-bottom: 4px;
+    padding: 2px;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+}
+
+.leaflet-panel-layers-overlays .leaflet-panel-layers-item:hover {
+    border: 1px solid #888;
+    cursor: pointer;
+}
+
+
+/* ============================================================
+   7. ENCABEZADO UNIFICADO: TÍTULO DEL GEOVISOR
+   ============================================================ */
+
+.leaflet-panel-layers>.leaflet-panel-layers-title {
+    display: block;
+    flex: 0 0 auto;
+
+    width: 100%;
+    min-height: 30px;
+    box-sizing: border-box;
+
+    margin: 0 0 4px 0;
+    padding: 7px 10px;
+    overflow: hidden;
+
+    color: #ffffff;
+    background: #3E0E1C;
+    border-radius: 4px 4px 0 0;
+
+    font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: normal;
+
+    cursor: default;
+}
+
+/* El texto del encabezado permanece visible */
+.leaflet-panel-layers>.leaflet-panel-layers-title>span {
+    display: block;
+}
+
+
+/* ============================================================
+   8. PANEL FIJO Y ALTURA DEL 100 %
+   ============================================================ */
+
+/* Mantener el panel y su encabezado visibles.
+   La lista se desplaza de forma independiente cuando hace falta. */
+.leaflet-panel-layers,
+.leaflet-panel-layers.expanded {
+    height: calc(100% - 20px);
+    max-height: calc(100% - 20px);
+    overflow: hidden;
+}
+
+/* El encabezado no se desplaza junto con las capas */
+.leaflet-panel-layers>.leaflet-panel-layers-title {
+    flex-shrink: 0;
+}
+
+/* La lista utiliza todo el espacio vertical restante */
+.leaflet-panel-layers>.leaflet-panel-layers-list {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* Barra de desplazamiento para navegadores WebKit */
+.leaflet-panel-layers>.leaflet-panel-layers-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.leaflet-panel-layers>.leaflet-panel-layers-list::-webkit-scrollbar-thumb {
+    background: #3E0E1C;
+    border-radius: 4px;
+}
+
+.leaflet-panel-layers>.leaflet-panel-layers-list::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.08);
+}
