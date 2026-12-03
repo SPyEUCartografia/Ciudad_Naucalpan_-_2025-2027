@@ -198,8 +198,8 @@
    ============================================================ */
 
 .leaflet-panel-layers {
-    background: rgba(255, 255, 255, 0.5);
-    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.3);
+    background: #ffffff;
+    box-shadow: -2px 0 8px #00000099;
 }
 
 .leaflet-panel-layers-selector {
@@ -211,7 +211,7 @@
 .leaflet-panel-layers-separator {
     height: 8px;
     margin: 12px 4px 0 4px;
-    border-top: 1px solid rgba(0, 0, 0, 0.3);
+    border-top: 2.5px solid #3E0E1C;
 }
 
 .leaflet-panel-layers-margin {
@@ -223,7 +223,7 @@
     width: 20px;
     height: 20px;
     line-height: 20px;
-    background: #fff;
+    background: #ffffff;
 }
 
 .leaflet-panel-layers-group.collapsible .leaflet-panel-layers-icon:first-child {
@@ -236,21 +236,21 @@
 .leaflet-panel-layers-group {
     padding: 2px 4px;
     margin-bottom: 4px;
-    border: 1px solid rgba(0, 0, 0, 0.3);
-    background: rgba(255, 255, 255, 0.6);
+    border: 2.5px solid #BB925A;
+    background: #ffffff;
     border-radius: 3px;
 }
 
 .leaflet-panel-layers-overlays .leaflet-panel-layers-item {
     margin-bottom: 4px;
     padding: 2px;
-    background: #fff;
-    border: 1px solid rgba(0, 0, 0, 0.3);
+    background: #ffffff;
+    border: 2.5px solid #DEC8A1;
     border-radius: 4px;
 }
 
 .leaflet-panel-layers-overlays .leaflet-panel-layers-item:hover {
-    border: 1px solid #888;
+    border: 1px solid #BB925A;
     cursor: pointer;
 }
 
@@ -326,10 +326,15 @@
 }
 
 .leaflet-panel-layers>.leaflet-panel-layers-list::-webkit-scrollbar-thumb {
-    background: #3E0E1C;
-    border-radius: 4px;
+    background: #BB925A;
+    border-radius: 5px;
+}
+
+.leaflet-panel-layers>.leaflet-panel-layers-list::-webkit-scrollbar-thumb:hover {
+    background: #DEC8A1;
+    border-radius: 5px;
 }
 
 .leaflet-panel-layers>.leaflet-panel-layers-list::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.08);
+    background: #ffffff;
 }
