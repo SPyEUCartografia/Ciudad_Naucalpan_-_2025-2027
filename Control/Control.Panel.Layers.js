@@ -1,4 +1,4 @@
-/* ============================================================
+* ============================================================
    LEAFLET PANEL LAYERS
    Complemento para Leaflet desarrollado por Stefano Cudini.
 
@@ -37,6 +37,8 @@ L.Control.PanelLayers = L.Control.Layers.extend({
 		buildItem: null,				//function that return row item html node(or html string)
 		title: '',						//title of panel
 		className: '',					//additional class name for panel
+		panelToggle: true,				//show whole-panel toggle button
+		collapsedPanel: false,			//initial whole-panel state
 		position: 'topright'
 	},
 
@@ -524,16 +526,73 @@ L.Control.PanelLayers = L.Control.Layers.extend({
 		if (!this.options.compact)
 			L.DomUtil.create('div', this.className + '-margin', this._form);*/
 
-		if (this.options.title) {
-			var titlabel = L.DomUtil.create('label', this.className + '-title');
-			titlabel.innerHTML = '<span>' + this.options.title + '</span>';
-			container.appendChild(titlabel);
+		if (this.options.title || this.options.panelToggle) {
+			// Encabezado independiente: evita anidar un botón dentro de un label.
+			var header = L.DomUtil.create('div', this.className + '-title');
+			var titleText = L.DomUtil.create('span', this.className + '-heading', header);
+
+			titleText.innerHTML = this.options.title || '';
+
+			if (this.options.panelToggle !== false) {
+				var toggleButton = L.DomUtil.create('button', this.className + '-toggle', header);
+
+				toggleButton.type = 'button';
+				toggleButton.setAttribute('aria-expanded', String(!this.options.collapsedPanel));
+				toggleButton.setAttribute(
+					'aria-label',
+					this.options.collapsedPanel ? 'Desplegar panel de capas' : 'Contraer panel de capas'
+				);
+				toggleButton.innerHTML = this.options.collapsedPanel ? '&#10094;' : '&#10095;';
+
+				L.DomEvent
+					.on(toggleButton, 'click', L.DomEvent.stopPropagation)
+					.on(toggleButton, 'click', L.DomEvent.preventDefault)
+					.on(toggleButton, 'click', this._togglePanelLayers, this);
+
+				this._panelToggleButton = toggleButton;
+			}
+
+			container.appendChild(header);
 		}
 
 		container.appendChild(this._form);
+
+		// Estado inicial del panel completo, independiente de "collapsed"
+		// (opción original de Leaflet para el comportamiento hover).
+		if (this.options.collapsedPanel) {
+			L.DomUtil.addClass(container, 'panel-layers-collapsed');
+		}
 	},
 
-	/* 11. AJUSTE DE ALTURA Y FUNCIONES DE EXPANSIÓN. */
+	/* 11. DESPLIEGUE Y CONTRACCIÓN DEL PANEL COMPLETO. */
+	_togglePanelLayers: function () {
+		var collapsed = L.DomUtil.hasClass(this._container, 'panel-layers-collapsed');
+		this._setPanelLayersState(!collapsed);
+	},
+
+	_setPanelLayersState: function (collapsed) {
+		var button = this._panelToggleButton;
+
+		if (collapsed) {
+			L.DomUtil.addClass(this._container, 'panel-layers-collapsed');
+		} else {
+			L.DomUtil.removeClass(this._container, 'panel-layers-collapsed');
+		}
+
+		if (button) {
+			button.innerHTML = collapsed ? '&#10094;' : '&#10095;';
+			button.setAttribute('aria-expanded', String(!collapsed));
+			button.setAttribute(
+				'aria-label',
+				collapsed ? 'Desplegar panel de capas' : 'Contraer panel de capas'
+			);
+		}
+
+		this.fire(collapsed ? 'panel:collapsed' : 'panel:expanded');
+		return this;
+	},
+
+	/* 12. AJUSTE DE ALTURA Y FUNCIONES DE EXPANSIÓN. */
 	_updateHeight: function (h) {
 		h = h || this._map.getSize().y;
 
