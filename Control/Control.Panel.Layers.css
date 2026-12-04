@@ -7,6 +7,7 @@
    - Ancho de 400 px.
    - Altura del 100 % del mapa.
    - Desplazamiento vertical independiente para la lista.
+   - Botón independiente para contraer/desplegar el panel.
    ============================================================ */
 
 
@@ -14,9 +15,6 @@
    1. ESTRUCTURA Y VISIBILIDAD DEL PANEL
    ============================================================ */
 
-/* El contenedor superior derecho ocupa la altura del mapa.
-   Este ajuste supone que Panel Layers es el control ubicado
-   en esa posición. */
 .leaflet-top.leaflet-right {
     height: 100%;
 }
@@ -25,7 +23,6 @@
     margin: 0;
 }
 
-/* Dimensiones y distribución general del panel */
 .leaflet-panel-layers,
 .leaflet-panel-layers.expanded {
     display: flex;
@@ -38,25 +35,20 @@
 
     box-sizing: border-box;
     padding: 4px;
-
     overflow: hidden;
 }
 
-/* Mantener visible la lista tanto si el complemento añade
-   la clase expanded como si cambia su estado visual. */
 .leaflet-panel-layers .leaflet-panel-layers-list,
 .leaflet-panel-layers.expanded .leaflet-panel-layers-list {
     display: block;
 }
 
-/* Evitar que los estilos de contraído oculten el contenido */
-.leaflet-panel-layers:not(.expanded) .leaflet-panel-layers-title>span,
+.leaflet-panel-layers:not(.expanded) .leaflet-panel-layers-title > span,
 .leaflet-panel-layers:not(.expanded) .leaflet-panel-layers-selector,
 .leaflet-panel-layers:not(.expanded) .leaflet-panel-layers-grouplabel {
     display: initial;
 }
 
-/* Separador entre elementos */
 .leaflet-panel-layers-separator {
     clear: both;
 }
@@ -124,7 +116,6 @@
 
 /* ============================================================
    4. LISTA DE CAPAS
-   La lista ocupa el espacio restante y tiene scroll propio.
    ============================================================ */
 
 .leaflet-panel-layers-list {
@@ -259,16 +250,19 @@
    7. ENCABEZADO UNIFICADO: TÍTULO DEL GEOVISOR
    ============================================================ */
 
-.leaflet-panel-layers>.leaflet-panel-layers-title {
-    display: block;
+.leaflet-panel-layers > .leaflet-panel-layers-title {
+    display: flex;
     flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
 
     width: 100%;
-    min-height: 30px;
+    min-height: 34px;
     box-sizing: border-box;
 
     margin: 0 0 4px 0;
-    padding: 7px 10px;
+    padding: 4px 7px;
     overflow: hidden;
 
     color: #ffffff;
@@ -281,14 +275,51 @@
     line-height: 16px;
     text-align: center;
     text-transform: uppercase;
-    white-space: normal;
-
-    cursor: default;
 }
 
-/* El texto del encabezado permanece visible */
-.leaflet-panel-layers>.leaflet-panel-layers-title>span {
+/* El título ocupa el espacio disponible sin desplazar el botón. */
+.leaflet-panel-layers > .leaflet-panel-layers-title > .leaflet-panel-layers-heading {
     display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+}
+
+/* Botón de despliegue/contracción */
+.leaflet-panel-layers-toggle {
+    display: inline-flex;
+    flex: 0 0 26px;
+    align-items: center;
+    justify-content: center;
+
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    padding: 0;
+
+    color: #ffffff;
+    background: transparent;
+    border: 1px solid #DEC8A1;
+    border-radius: 4px;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.leaflet-panel-layers-toggle:hover,
+.leaflet-panel-layers-toggle:focus-visible {
+    color: #3E0E1C;
+    background: #DEC8A1;
+    outline: none;
+}
+
+.leaflet-panel-layers-toggle:focus-visible {
+    box-shadow: 0 0 0 2px #ffffff;
 }
 
 
@@ -296,8 +327,6 @@
    8. PANEL FIJO Y ALTURA DEL 100 %
    ============================================================ */
 
-/* Mantener el panel y su encabezado visibles.
-   La lista se desplaza de forma independiente cuando hace falta. */
 .leaflet-panel-layers,
 .leaflet-panel-layers.expanded {
     height: calc(100% - 20px);
@@ -305,36 +334,76 @@
     overflow: hidden;
 }
 
-/* El encabezado no se desplaza junto con las capas */
-.leaflet-panel-layers>.leaflet-panel-layers-title {
+.leaflet-panel-layers > .leaflet-panel-layers-title {
     flex-shrink: 0;
 }
 
-/* La lista utiliza todo el espacio vertical restante */
-.leaflet-panel-layers>.leaflet-panel-layers-list {
+.leaflet-panel-layers > .leaflet-panel-layers-list {
     display: block;
     flex: 1 1 auto;
     min-height: 0;
-
     overflow-x: hidden;
     overflow-y: auto;
 }
 
-/* Barra de desplazamiento para navegadores WebKit */
-.leaflet-panel-layers>.leaflet-panel-layers-list::-webkit-scrollbar {
+.leaflet-panel-layers > .leaflet-panel-layers-list::-webkit-scrollbar {
     width: 6px;
 }
 
-.leaflet-panel-layers>.leaflet-panel-layers-list::-webkit-scrollbar-thumb {
+.leaflet-panel-layers > .leaflet-panel-layers-list::-webkit-scrollbar-thumb {
     background: #BB925A;
     border-radius: 5px;
 }
 
-.leaflet-panel-layers>.leaflet-panel-layers-list::-webkit-scrollbar-thumb:hover {
+.leaflet-panel-layers > .leaflet-panel-layers-list::-webkit-scrollbar-thumb:hover {
     background: #DEC8A1;
-    border-radius: 5px;
 }
 
-.leaflet-panel-layers>.leaflet-panel-layers-list::-webkit-scrollbar-track {
+.leaflet-panel-layers > .leaflet-panel-layers-list::-webkit-scrollbar-track {
     background: #ffffff;
+}
+
+
+/* ============================================================
+   9. ESTADO CONTRAÍDO DEL PANEL COMPLETO
+   No modifica el estado de los grupos internos.
+   ============================================================ */
+
+.leaflet-panel-layers.panel-layers-collapsed {
+    width: 42px;
+    min-width: 42px;
+    max-width: 42px;
+
+    height: auto;
+    min-height: 0;
+    max-height: none;
+
+    padding: 4px;
+    overflow: hidden;
+}
+
+/* Ocultar exclusivamente el formulario/lista principal. */
+.leaflet-panel-layers.panel-layers-collapsed > .leaflet-panel-layers-list {
+    display: none !important;
+}
+
+/* Mantener el encabezado como pestaña de reapertura. */
+.leaflet-panel-layers.panel-layers-collapsed > .leaflet-panel-layers-title {
+    justify-content: center;
+    width: 34px;
+    min-height: 34px;
+    margin: 0;
+    padding: 4px;
+    border-radius: 4px;
+}
+
+/* Ocultar el título y conservar el botón. */
+.leaflet-panel-layers.panel-layers-collapsed
+> .leaflet-panel-layers-title
+> .leaflet-panel-layers-heading {
+    display: none;
+}
+
+.leaflet-panel-layers.panel-layers-collapsed .leaflet-panel-layers-toggle {
+    flex: 0 0 26px;
 }
