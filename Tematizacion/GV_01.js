@@ -669,13 +669,21 @@ let overlays = [
 ];
 
 // CONTROL UNIFICADO: TITULO + PANEL DE CAPAS //
-// El título forma parte del encabezado del mismo control.
-// El título y el panel permanecen siempre visibles y desplegados.
+// El título y el botón para contraer/desplegar forman parte del mismo encabezado.
+// El panel inicia desplegado y puede contraerse manualmente.
 // CONTROL UBICADO EN LA ESQUINA SUPERIOR DERECHA //
 let layerControl = L.control.panelLayers(baseLayers, overlays, {
     position: 'topright',
+
+    // ENCABEZADO
     title: 'NAUCALPAN DE JUÁREZ - USO DE SUELO NORMATIVO',
+
+    // COMPORTAMIENTO DEL PANEL
     collapsed: false,
+    panelToggle: true,
+    collapsedPanel: false,
+
+    // GRUPOS DE CAPAS
     collapsibleGroups: true
 }).addTo(map);
 // RESET VIEW (REGRESAR VISTA IN INICIAL) //
