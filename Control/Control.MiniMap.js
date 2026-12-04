@@ -1,635 +1,324 @@
-* ============================================================
-   LEAFLET PANEL LAYERS
-   Complemento para Leaflet desarrollado por Stefano Cudini.
-
-   Esta versión conserva la lógica del archivo fuente recuperado.
-   Se añadieron únicamente encabezados y comentarios en español
-   para facilitar su lectura y mantenimiento.
-   ============================================================ */
-
-(function (factory) {
-if (typeof define === 'function' && define.amd) {
-	//AMD
-	define(['leaflet'], factory);
-} else if (typeof module !== 'undefined') {
-	// Node/CommonJS
-	module.exports = factory(require('leaflet'));
-} else {
-	// Browser globals
-	if (typeof window.L === 'undefined')
-		throw 'Leaflet must be loaded first';
-	factory(window.L);
-}
-})(function (L) {
-
-/* 1. DEFINICIÓN DEL CONTROL Y OPCIONES CONFIGURABLES */
-L.Control.PanelLayers = L.Control.Layers.extend({
-
-	includes: L.version[0]==='1' ? L.Evented.prototype : L.Mixin.Events,
-
-	options: {
-		compact: false,
-		compactOffset: 0,
-		collapsed: false,
-		autoZIndex: true,
-		collapsibleGroups: false,
-		selectorGroup: false,			//select all layer of a group
-		buildItem: null,				//function that return row item html node(or html string)
-		title: '',						//title of panel
-		className: '',					//additional class name for panel
-		panelToggle: true,				//show whole-panel toggle button
-		collapsedPanel: false,			//initial whole-panel state
-		position: 'topright'
-	},
-
-	/* 2. INICIALIZACIÓN: registra mapas base, capas y grupos. */
-	initialize: function (baseLayers, overlays, options) {
-		L.setOptions(this, options);
-		this._layers = [];
-		this._groups = {};
-		this._items = {};
-		this._layersActives = [];
-		this._lastZIndex = 0;
-		this._handlingClick = false;
-
-		this.className = 'leaflet-panel-layers';
-
-		var i, n, isCollapsed;
-
-		for (i in baseLayers) {
-			if (baseLayers[i].group && baseLayers[i].layers) {
-				isCollapsed = baseLayers[i].collapsed || false;
-				for (n in baseLayers[i].layers)
-					this._addLayer(baseLayers[i].layers[n], false, baseLayers[i].group, isCollapsed);
-			}
-			else
-				this._addLayer(baseLayers[i], false);
-		}
-
-		for (i in overlays) {
-			if (overlays[i].group && overlays[i].layers) {
-				isCollapsed = overlays[i].collapsed || false;
-				for (n in overlays[i].layers)
-					this._addLayer(overlays[i].layers[n], true, overlays[i].group, isCollapsed);
-			}
-			else
-				this._addLayer(overlays[i], true);
-		}
-	},
-
-	/* 3. INCORPORACIÓN DEL PANEL AL MAPA. */
-	onAdd: function (map) {
-
-		var self = this;
-
-		for (var i in this._layersActives) {
-			map.addLayer(this._layersActives[i]);
-		}
-
-		L.Control.Layers.prototype.onAdd.call(this, map);
-
-		this._map.on('resize', function(e) {
-			self._updateHeight(e.newSize.y);
-		});
-
-		// update group checkboxes
-		this._onInputClick();
-
-		return this._container;
-	},
-
-	//TODO addBaseLayerGroup
-	//TODO addOverlayGroup
-
-	/* 4. MÉTODOS PÚBLICOS PARA AGREGAR Y QUITAR CAPAS. */
-	addBaseLayer: function (layer, name, group) {
-		layer.name = name || layer.name || '';
-		this._addLayer(layer, false, group);
-		this._update();
-		return this;
-	},
-
-	addOverlay: function (layer, name, group) {
-		layer.name = name || layer.name || '';
-		this._addLayer(layer, true, group);
-		this._update();
-		return this;
-	},
-
-	removeLayer: function (layerDef) {
-		var layer = layerDef.hasOwnProperty('layer') ? this._layerFromDef(layerDef) : layerDef;
-
-		this._map.removeLayer(layer);
-
-		L.Control.Layers.prototype.removeLayer.call(this, layer);
-		return this;
-	},
-
-	clearLayers: function () {
-		for (var i = 0; i < this._layers.length; i++) {
-			this.removeLayer(this._layers[i]);
-		}
-	},
-
-	/* 5. FUNCIONES AUXILIARES PARA IDENTIFICAR Y REGISTRAR CAPAS. */
-	_layerFromDef: function (layerDef) {
-		for (var i = 0; i < this._layers.length; i++) {
-			var id = L.stamp(this._layers[i].layer);
-			//TODO add more conditions to comparing definitions
-			if (this._getLayer(id).name === layerDef.name)
-				return this._getLayer(id).layer;
-		}
-	},
-
-	_update: function () {
-		this._groups = {};
-		this._items = {};
-		L.Control.Layers.prototype._update.call(this);
-	},
-
-	_getLayer: function (id) {
-		for (var i = 0; i < this._layers.length; i++) {
-			if (this._layers[i] && this._layers[i].id == id) {
-				return this._layers[i];
-			}
-		}
-	},
-
-	_addLayer: function (layerDef, overlay, group, isCollapsed) {
-
-		if(!layerDef.layer)
-			throw new Error('layer not defined in item: '+(layerDef.name||''));
-
-		if (!(layerDef.layer instanceof L.Class) &&
-			(layerDef.layer.type && layerDef.layer.args)) {
-			layerDef.layer = this._getPath(L, layerDef.layer.type).apply(L, layerDef.layer.args);
-		}
-
-		if(!layerDef.hasOwnProperty('id'))
-			layerDef.id = L.stamp(layerDef.layer);
-
-		if(layerDef.active)
-			this._layersActives.push(layerDef.layer);
-
-		this._layers.push(L.Util.extend(layerDef, {
-			collapsed: isCollapsed,
-			overlay: overlay,
-			group: group
-		}));
-
-		if (this.options.autoZIndex && layerDef.layer && layerDef.layer.setZIndex) {
-			this._lastZIndex++;
-			layerDef.layer.setZIndex(this._lastZIndex);
-		}
-
-	},
-
-	/* 6. CONSTRUCCIÓN VISUAL DE CADA ELEMENTO DE CAPA. */
-	_createItem: function (obj) {
-
-		var self = this;
-
-		var item, input, checked;
-
-		item = L.DomUtil.create('div', this.className + '-item' + (obj.active ? ' active' : ''));
-
-		checked = this._map.hasLayer(obj.layer);
-
-		if (obj.overlay) {
-			if (typeof obj.exclusiveGroup !== "undefined"){
-				input = this._createRadioElement(obj.exclusiveGroup.replace('', '_'), checked, obj);
-			}else{
-				input = L.DomUtil.create('input', this.className + '-selector');
-				input.type = 'checkbox';
-				input.defaultChecked = checked;
-			}//TODO name
-		} else
-			input = this._createRadioElement('leaflet-base-layers', checked, obj);
-
-		input.value = obj.id;
-		input.layerId = obj.id;
-		input.id = obj.id;
-		input._layer = obj;
-
-		L.DomEvent.on(input, 'click', function (e) {
-
-			self._onInputClick();
-
-			if (e.target.checked) {
-				self.fire('panel:selected', e.target._layer);
-			} else {
-				self.fire('panel:unselected', e.target._layer);
-			}
-
-		}, this);
-
-		var label = L.DomUtil.create('label', this.className + '-title');
-		//TODO label.htmlFor = input.id;
-		var title = L.DomUtil.create('span');
-		title.innerHTML = obj.name || '';
-
-		if (obj.icon) {
-			var icon = L.DomUtil.create('i', this.className + '-icon');
-
-			if (typeof obj.icon === 'string')
-				icon.innerHTML = obj.icon || '';
-			else
-				icon.appendChild(obj.icon);
-
-			label.appendChild(icon);
-		}
-
-		label.appendChild(input);
-		label.appendChild(title);
-		item.appendChild(label);
-
-		if (this.options.buildItem) {
-			var node = this.options.buildItem.call(this, obj); //custom node node or html string
-			if (typeof node === 'string') {
-				var tmp = L.DomUtil.create('div');
-				tmp.innerHTML = node;
-				item.appendChild(tmp.firstChild);
-			}
-			else
-				item.appendChild(node);
-		}
-
-		this._items[input.value] = item;
-
-		return item;
-	},
-
-	// IE7 bugs out if you create a radio dynamically, so you have to do it this hacky way (see http://bit.ly/PqYLBe)
-	_createRadioElement: function (name, checked, obj) {
-
-		var radioHtml = '<input type="radio" class="' + this.className + '-selector" name="' + name + '" id="' + obj.id + '"';
-		if (checked) {
-			radioHtml += ' checked="checked"';
-		}
-		radioHtml += ' />';
-
-		var radioFragment = document.createElement('div');
-		radioFragment.innerHTML = radioHtml;
-
-		return radioFragment.firstChild;
-	},
-
-	/* 7. ORGANIZACIÓN DE ELEMENTOS Y GRUPOS EN EL PANEL. */
-	_addItem: function (obj) {
-		var self = this,
-			label, input, icon, checked;
-
-		var list = obj.overlay ? this._overlaysList : this._baseLayersList;
-
-		if (obj.group) {
-			if (!obj.group.hasOwnProperty('name'))
-				obj.group = {name: obj.group};
-
-			if (!this._groups[obj.group.name]) {
-				var collapsed = false;
-				if (obj.collapsed === true)
-					collapsed = true;
-				this._groups[obj.group.name] = this._createGroup(obj.group, collapsed, obj.overlay);
-			}
-
-			list.appendChild(this._groups[obj.group.name]);
-			list = this._groups[obj.group.name];
-		}
-
-		label = this._createItem(obj);
-
-		list.appendChild(label);
-
-		return label;
-	},
-
-	_createGroup: function (groupdata, isCollapsed, isOverlay) {
-
-		var self = this,
-			groupdiv = L.DomUtil.create('div', this.className + '-group'),
-			grouplabel, grouptit, groupexp, groupchb;
-
-		grouplabel = L.DomUtil.create('label', this.className + '-grouplabel', groupdiv);
-
-		// collapsible group
-		if (this.options.collapsibleGroups) {
-			// classes
-			L.DomUtil.addClass(groupdiv, 'collapsible');
-
-			// +/- icon
-			groupexp = L.DomUtil.create('i', this.className + '-icon', grouplabel);
-			if (isCollapsed === true)
-				groupexp.innerHTML = ' + ';
-			else
-				groupexp.innerHTML = ' - ';
-
-			// click on group
-			L.DomEvent.on(grouplabel, 'click', function (e) {
-				// do not trigger the checkbox that we might have
-				e.stopPropagation();
-				e.preventDefault();
-				// collapse
-				if (L.DomUtil.hasClass(groupdiv, 'expanded')) {
-					L.DomUtil.removeClass(groupdiv, 'expanded');
-					groupexp.innerHTML = ' + ';
-				}
-				// expand
-				else {
-					L.DomUtil.addClass(groupdiv, 'expanded');
-					groupexp.innerHTML = ' - ';
-				}
-				// update the component's total height
-				self._updateHeight();
-			});
-
-			if (isCollapsed === false)
-				L.DomUtil.addClass(groupdiv, 'expanded');
-		}
-
-		// group name
-		grouptit = L.DomUtil.create('span', this.className + '-title', grouplabel);
-		grouptit.innerHTML = groupdata.name;
-
-		// group with checkbox
-		if (isOverlay && this.options.selectorGroup) {
-			// create checkbox
-			groupchb = L.DomUtil.create('input', this.className + '-selector', grouplabel);
-			groupchb.type  = 'checkbox';
-			groupchb.value = 'group';
-			groupchb.name  = groupdata.name;
-			groupchb.title = 'select all';
-			groupchb.defaultChecked = false;
-			// click on checkbox
-			L.DomEvent.on(groupchb, 'click', this._onGroupClick, this);
-		}
-
-		return groupdiv;
-	},
-
-	/* 8. SELECCIÓN O DESELECCIÓN DE TODAS LAS CAPAS DE UN GRUPO. */
-	_onGroupClick: function (e) {
-		var i, j, input, obj,
-			group     = e.target,
-			inputs    = this._form.getElementsByClassName(this.className + '-selector'),
-			inputsLen = inputs.length,
-			changes   = [];
-
-		// do not trigger the label that could collapse/expand the group
-		e.stopPropagation();
-
-		// all layer checkboxes
-		for (i = 0; i < inputsLen; i++) {
-			input = inputs[i];
-			if (input.value == 'group') { continue; }
-			obj = this._getLayer(input.value);
-			if (obj.group && obj.group.name === group.name) {
-				// change checkbox values
-				if (input.checked !== group.checked) {
-					changes.push(input);
-					input.checked = group.checked;
-				}
-			}
-		}
-
-		// do the updates to the layers
-		this._onInputClick();
-
-		// fire the event that the layers were (un)selected to leaflet
-		for (j in changes) {
-			this.fire((group.checked ? 'panel:selected' : 'panel:unselected'), changes[j]._layer);
-		}
-	},
-
-	/* 9. SINCRONIZA CASILLAS DE SELECCIÓN CON LAS CAPAS DEL MAPA. */
-	_onInputClick: function () {
-		var i, input, obj, key, g,
-			inputs = this._form.getElementsByClassName(this.className + '-selector'),
-			inputsLen = inputs.length,
-			groups = {};
-
-		// initialize groups
-		for (key in this._groups) {
-			groups[key] = {
-				input   : null,
-				checked : 0,
-				total   : 0,
-			};
-		}
-
-		this._handlingClick = true;
-
-		// all layer checkboxes
-		for (i = 0; i < inputsLen; i++) {
-
-			input = inputs[i];
-
-			if (input.value == 'group') {
-				// remember group input
-				groups[input.name].input = input;
-				continue;
-			}
-
-			obj = this._getLayer(input.value);
-
-			// if the obj is part of a group, count up
-			if (obj.group) {
-				groups[obj.group.name].total++;
-				if (input.checked) {
-					groups[obj.group.name].checked++;
-				}
-			}
-
-			// add the layer to the map
-			if (input.checked && !this._map.hasLayer(obj.layer)) {
-				L.DomUtil.addClass(input.parentNode.parentNode, 'active');
-				this._map.addLayer(obj.layer);
-			}
-			// remove the layer from the map
-			else if (!input.checked && this._map.hasLayer(obj.layer)) {
-				L.DomUtil.removeClass(input.parentNode.parentNode, 'active');
-				this._map.removeLayer(obj.layer);
-			}
-		}
-
-		this._handlingClick = false;
-
-		// update all groups that have checkboxes
-		for (key in groups) {
-			g = groups[key];
-			if (! g.input) { continue; }
-
-			// all
-			if (g.checked === g.total) {
-				g.input.indeterminate = false;
-				g.input.checked = true;
-			}
-			// none
-			else if (g.checked === 0) {
-				g.input.indeterminate = false;
-				g.input.checked = false;
-			}
-			// some
-			else {
-				g.input.indeterminate = true;
-				// determine whether the next click selects or deselects all by the amount
-				g.input.checked = (g.checked / g.total) >= 0.5;
-			}
-		}
-
-		this._refocusOnMap();
-	},
-
-
-	/* 10. ESTRUCTURA HTML Y COMPORTAMIENTO DEL PANEL. */
-	_initLayout: function () {
-		var container = this._container = L.DomUtil.create('div', this.className);
-
-		if(this.options.compact)
-			L.DomUtil.addClass(container, 'compact');
-
-		//Makes this work on IE10 Touch devices by stopping it from firing a mouseout event when the touch is released
-		container.setAttribute('aria-haspopup', true);
-
-		L.DomEvent
-			.disableClickPropagation(container)
-			.disableScrollPropagation(container);
-
-		if (this.options.className)
-			L.DomUtil.addClass(container, this.options.className);
-
-		this._section = this._form = L.DomUtil.create('form', this.className + '-list');
-
-		this._updateHeight();
-
-		if (this.options.collapsed) {
-
-			if (L.Browser.android)
-				L.DomEvent
-					.on(container, 'click', this._expand, this);
-			else {
-				L.DomEvent
-					.on(container, 'mouseenter', this._expand, this)
-					.on(container, 'mouseleave', this._collapse, this);
-			}
-
-			this._map.on('click', this._collapse, this);
-
-		} else {
-			this._expand();
-		}
-
-		this._baseLayersList = L.DomUtil.create('div', this.className + '-base', this._form);
-		this._separator = L.DomUtil.create('div', this.className + '-separator', this._form);
-		this._overlaysList = L.DomUtil.create('div', this.className + '-overlays', this._form);
-
-		/* maybe useless
-		if (!this.options.compact)
-			L.DomUtil.create('div', this.className + '-margin', this._form);*/
-
-		if (this.options.title || this.options.panelToggle) {
-			// Encabezado independiente: evita anidar un botón dentro de un label.
-			var header = L.DomUtil.create('div', this.className + '-title');
-			var titleText = L.DomUtil.create('span', this.className + '-heading', header);
-
-			titleText.innerHTML = this.options.title || '';
-
-			if (this.options.panelToggle !== false) {
-				var toggleButton = L.DomUtil.create('button', this.className + '-toggle', header);
-
-				toggleButton.type = 'button';
-				toggleButton.setAttribute('aria-expanded', String(!this.options.collapsedPanel));
-				toggleButton.setAttribute(
-					'aria-label',
-					this.options.collapsedPanel ? 'Desplegar panel de capas' : 'Contraer panel de capas'
-				);
-				toggleButton.innerHTML = this.options.collapsedPanel ? '&#10094;' : '&#10095;';
-
-				L.DomEvent
-					.on(toggleButton, 'click', L.DomEvent.stopPropagation)
-					.on(toggleButton, 'click', L.DomEvent.preventDefault)
-					.on(toggleButton, 'click', this._togglePanelLayers, this);
-
-				this._panelToggleButton = toggleButton;
-			}
-
-			container.appendChild(header);
-		}
-
-		container.appendChild(this._form);
-
-		// Estado inicial del panel completo, independiente de "collapsed"
-		// (opción original de Leaflet para el comportamiento hover).
-		if (this.options.collapsedPanel) {
-			L.DomUtil.addClass(container, 'panel-layers-collapsed');
-		}
-	},
-
-	/* 11. DESPLIEGUE Y CONTRACCIÓN DEL PANEL COMPLETO. */
-	_togglePanelLayers: function () {
-		var collapsed = L.DomUtil.hasClass(this._container, 'panel-layers-collapsed');
-		this._setPanelLayersState(!collapsed);
-	},
-
-	_setPanelLayersState: function (collapsed) {
-		var button = this._panelToggleButton;
-
-		if (collapsed) {
-			L.DomUtil.addClass(this._container, 'panel-layers-collapsed');
-		} else {
-			L.DomUtil.removeClass(this._container, 'panel-layers-collapsed');
-		}
-
-		if (button) {
-			button.innerHTML = collapsed ? '&#10094;' : '&#10095;';
-			button.setAttribute('aria-expanded', String(!collapsed));
-			button.setAttribute(
-				'aria-label',
-				collapsed ? 'Desplegar panel de capas' : 'Contraer panel de capas'
-			);
-		}
-
-		this.fire(collapsed ? 'panel:collapsed' : 'panel:expanded');
-		return this;
-	},
-
-	/* 12. AJUSTE DE ALTURA Y FUNCIONES DE EXPANSIÓN. */
-	_updateHeight: function (h) {
-		h = h || this._map.getSize().y;
-
-		if (this.options.compact)
-			this._form.style.maxHeight = (h - this.options.compactOffset) + 'px';
-		else
-			this._form.style.height = h + 'px';
-	},
-
-	_expand: function () {
-		L.DomUtil.addClass(this._container, 'expanded');
-	},
-
-	_collapse: function () {
-		this._container.className = this._container.className.replace('expanded', '');
-	},
-
-	_getPath: function (obj, prop) {
-		var parts = prop.split('.'),
-			last = parts.pop(),
-			len = parts.length,
-			cur = parts[0],
-			i = 1;
-
-		if (len > 0)
-			while ((obj = obj[cur]) && i < len)
-				cur = parts[i++];
-
-		if (obj)
-			return obj[last];
+/*
+ * Control.MiniMap.js
+ * Complemento MiniMap para Leaflet.
+ *
+ * Código fuente original reorganizado con una guía de lectura en español.
+ * Se conservan las opciones, métodos, eventos y comportamiento del complemento.
+ *
+ * Autor indicado en el código original: Robert Nordan.
+ *
+ * OPCIONES PRINCIPALES:
+ * position          Posición del control en el mapa.
+ * toggleDisplay     Muestra un botón para minimizar/restaurar.
+ * zoomLevelOffset   Diferencia de zoom entre el mapa principal y el minimapa.
+ * zoomLevelFixed    Establece un zoom fijo para el minimapa.
+ * centerFixed       Mantiene fijo el centro del minimapa.
+ * width / height    Dimensiones del minimapa.
+ * minimized         Inicia el minimapa minimizado.
+ * autoToggleDisplay Permite ocultarlo automáticamente según la vista.
+ *
+ * USO HABITUAL:
+ * L.control.minimap(capaBase, {
+ *     position: "bottomright",
+ *     width: 150,
+ *     height: 150,
+ *     toggleDisplay: true,
+ *     zoomLevelOffset: -5
+ * }).addTo(map);
+ */
+
+/* Leaflet.MiniMap (c) By Robert Nordan */
+(function (factory, window) {
+	if (typeof define === 'function' && define.amd) {
+		define(['leaflet'], factory);
 	}
-});
-
-L.control.panelLayers = function (baseLayers, overlays, options) {
-	return new L.Control.PanelLayers(baseLayers, overlays, options);
-};
-
-return L.Control.PanelLayers;
-
-});
+	else if (typeof exports === 'object') {
+		module.exports = factory(require('leaflet'));
+	}
+	if (typeof window !== 'undefined' && window.L) {
+		window.L.Control.MiniMap = factory(L);
+		window.L.control.minimap = function (layer, options) {
+			return new window.L.Control.MiniMap(layer, options);
+		};
+	}
+}
+	(function (L) {
+		let MiniMap = L.Control.extend({
+			includes: L.Evented ? L.Evented.prototype : L.Mixin.Events,
+			options:
+			{
+				position: 'bottomright',
+				toggleDisplay: false,
+				zoomLevelOffset: -5,
+				zoomLevelFixed: false,
+				centerFixed: false,
+				zoomAnimation: false,
+				autoToggleDisplay: false,
+				minimized: false,
+				width: 250,
+				height: 250,
+				collapsedWidth: 19,
+				collapsedHeight: 19,
+				aimingRectOptions: { color: 'rgb(0, 0, 0)', weight: 1, interactive: false },
+				shadowRectOptions: { color: '#000000', weight: 1, interactive: false, opacity: 0, fillOpacity: 0 },
+				strings: { hideText: 'Hide MiniMap', showText: 'Show MiniMap' },
+				mapOptions: {}
+			},
+			initialize: function (layer, options) {
+				L.Util.setOptions(this, options);
+				this.options.aimingRectOptions.interactive = false;
+				this.options.shadowRectOptions.interactive = false;
+				this._layer = layer;
+			},
+			onAdd: function (map) {
+				this._mainMap = map;
+				this._container = L.DomUtil.create('div', 'leaflet-control-minimap');
+				this._container.style.width = this.options.width + 'px';
+				this._container.style.height = this.options.height + 'px';
+				L.DomEvent.disableClickPropagation(this._container);
+				L.DomEvent.on(this._container, 'mousewheel', L.DomEvent.stopPropagation);
+				let mapOptions = {
+					attributionControl: false,
+					dragging: !this.options.centerFixed,
+					zoomControl: false,
+					zoomAnimation: this.options.zoomAnimation,
+					autoToggleDisplay: this.options.autoToggleDisplay,
+					touchZoom: this.options.centerFixed ? 'center' : !this._isZoomLevelFixed(),
+					scrollWheelZoom: this.options.centerFixed ? 'center' : !this._isZoomLevelFixed(),
+					doubleClickZoom: this.options.centerFixed ? 'center' : !this._isZoomLevelFixed(),
+					boxZoom: !this._isZoomLevelFixed(),
+					crs: map.options.crs
+				};
+				mapOptions = L.Util.extend(this.options.mapOptions, mapOptions);
+				this._miniMap = new L.Map(this._container, mapOptions);
+				this._miniMap.addLayer(this._layer);
+				this._mainMapMoving = false;
+				this._miniMapMoving = false;
+				this._userToggledDisplay = false;
+				this._minimized = false;
+				if (this.options.toggleDisplay) {
+					this._addToggleButton();
+				}
+				this._miniMap.whenReady(L.Util.bind(function () {
+					this._aimingRect = L.rectangle(this._mainMap.getBounds(), this.options.aimingRectOptions).addTo(this._miniMap);
+					this._shadowRect = L.rectangle(this._mainMap.getBounds(), this.options.shadowRectOptions).addTo(this._miniMap);
+					this._mainMap.on('moveend', this._onMainMapMoved, this);
+					this._mainMap.on('move', this._onMainMapMoving, this);
+					this._miniMap.on('movestart', this._onMiniMapMoveStarted, this);
+					this._miniMap.on('move', this._onMiniMapMoving, this);
+					this._miniMap.on('moveend', this._onMiniMapMoved, this);
+				},
+					this));
+				return this._container;
+			},
+			addTo: function (map) {
+				L.Control.prototype.addTo.call(this, map);
+				let center = this.options.centerFixed || this._mainMap.getCenter();
+				this._miniMap.setView(center, this._decideZoom(true));
+				this._setDisplay(this.options.minimized);
+				return this;
+			},
+			onRemove: function (map) {
+				this._mainMap.off('moveend', this._onMainMapMoved, this);
+				this._mainMap.off('move', this._onMainMapMoving, this);
+				this._miniMap.off('moveend', this._onMiniMapMoved, this);
+				this._miniMap.removeLayer(this._layer);
+			},
+			changeLayer: function (layer) {
+				this._miniMap.removeLayer(this._layer);
+				this._layer = layer;
+				this._miniMap.addLayer(this._layer);
+			},
+			_addToggleButton: function () {
+				this._toggleDisplayButton = this.options.toggleDisplay ? this._createButton(
+					'', this._toggleButtonInitialTitleText(), ('leaflet-control-minimap-toggle-display leaflet-control-minimap-toggle-display-' +
+						this.options.position), this._container, this._toggleDisplayButtonClicked, this) : undefined;
+				this._toggleDisplayButton.style.width = this.options.collapsedWidth + 'px';
+				this._toggleDisplayButton.style.height = this.options.collapsedHeight + 'px';
+			},
+			_toggleButtonInitialTitleText: function () {
+				if (this.options.minimized) {
+					return this.options.strings.showText;
+				}
+				else {
+					return this.options.strings.hideText;
+				}
+			},
+			_createButton: function (html, title, className, container, fn, context) {
+				let link = L.DomUtil.create('a', className, container);
+				link.innerHTML = html;
+				link.href = '#';
+				link.title = title;
+				let stop = L.DomEvent.stopPropagation;
+				L.DomEvent
+					.on(link, 'click', stop)
+					.on(link, 'mousedown', stop)
+					.on(link, 'dblclick', stop)
+					.on(link, 'click', L.DomEvent.preventDefault)
+					.on(link, 'click', fn, context);
+				return link;
+			},
+			_toggleDisplayButtonClicked: function () {
+				this._userToggledDisplay = true;
+				if (!this._minimized) {
+					this._minimize();
+				} else {
+					this._restore();
+				}
+			},
+			_setDisplay: function (minimize) {
+				if (minimize !== this._minimized) {
+					if (!this._minimized) {
+						this._minimize();
+					} else {
+						this._restore();
+					}
+				}
+			},
+			_minimize: function () {
+				if (this.options.toggleDisplay) {
+					this._container.style.width = this.options.collapsedWidth + 'px';
+					this._container.style.height = this.options.collapsedHeight + 'px';
+					this._toggleDisplayButton.className += (' minimized-' + this.options.position);
+					this._toggleDisplayButton.title = this.options.strings.showText;
+				}
+				else {
+					this._container.style.display = 'none';
+				}
+				this._minimized = true;
+				this._onToggle();
+			},
+			_restore: function () {
+				if (this.options.toggleDisplay) {
+					this._container.style.width = this.options.width + 'px';
+					this._container.style.height = this.options.height + 'px';
+					this._toggleDisplayButton.className = this._toggleDisplayButton.className
+						.replace('minimized-' + this.options.position, '');
+					this._toggleDisplayButton.title = this.options.strings.hideText;
+				}
+				else {
+					this._container.style.display = 'block';
+				}
+				this._minimized = false;
+				this._onToggle();
+			},
+			_onMainMapMoved: function (e) {
+				if (!this._miniMapMoving) {
+					let center = this.options.centerFixed || this._mainMap.getCenter();
+					this._mainMapMoving = true;
+					this._miniMap.setView(center, this._decideZoom(true));
+					this._setDisplay(this._decideMinimized());
+				}
+				else {
+					this._miniMapMoving = false;
+				}
+				this._aimingRect.setBounds(this._mainMap.getBounds());
+			},
+			_onMainMapMoving: function (e) {
+				this._aimingRect.setBounds(this._mainMap.getBounds());
+			},
+			_onMiniMapMoveStarted: function (e) {
+				if (!this.options.centerFixed) {
+					let lastAimingRect = this._aimingRect.getBounds();
+					let sw = this._miniMap.latLngToContainerPoint(lastAimingRect.getSouthWest());
+					let ne = this._miniMap.latLngToContainerPoint(lastAimingRect.getNorthEast());
+					this._lastAimingRectPosition = { sw: sw, ne: ne };
+				}
+			},
+			_onMiniMapMoving: function (e) {
+				if (!this.options.centerFixed) {
+					if (!this._mainMapMoving && this._lastAimingRectPosition) {
+						this._shadowRect.setBounds(new L.LatLngBounds(this._miniMap.containerPointToLatLng(this._lastAimingRectPosition.sw), this._miniMap.containerPointToLatLng(this._lastAimingRectPosition.ne)));
+						this._shadowRect.setStyle({ opacity: 1, fillOpacity: 0.3 });
+					}
+				}
+			},
+			_onMiniMapMoved: function (e) {
+				if (!this._mainMapMoving) {
+					this._miniMapMoving = true;
+					this._mainMap.setView(this._miniMap.getCenter(), this._decideZoom(false));
+					this._shadowRect.setStyle({ opacity: 0, fillOpacity: 0 });
+				}
+				else {
+					this._mainMapMoving = false;
+				}
+			},
+			_isZoomLevelFixed: function () {
+				let zoomLevelFixed = this.options.zoomLevelFixed;
+				return this._isDefined(zoomLevelFixed) && this._isInteger(zoomLevelFixed);
+			},
+			_decideZoom: function (fromMaintoMini) {
+				if (!this._isZoomLevelFixed()) {
+					if (fromMaintoMini) {
+						return this._mainMap.getZoom() + this.options.zoomLevelOffset;
+					}
+					else {
+						let currentDiff = this._miniMap.getZoom() - this._mainMap.getZoom();
+						let proposedZoom = this._miniMap.getZoom() - this.options.zoomLevelOffset;
+						let toRet;
+						if (currentDiff > this.options.zoomLevelOffset && this._mainMap.getZoom() < this._miniMap.getMinZoom() - this.options.zoomLevelOffset) {
+							if (this._miniMap.getZoom() > this._lastMiniMapZoom) {
+								toRet = this._mainMap.getZoom() + 1;
+								this._miniMap.setZoom(this._miniMap.getZoom() - 1);
+							}
+							else {
+								toRet = this._mainMap.getZoom();
+							}
+						}
+						else {
+							toRet = proposedZoom;
+						}
+						this._lastMiniMapZoom = this._miniMap.getZoom();
+						return toRet;
+					}
+				} else {
+					if (fromMaintoMini) {
+						return this.options.zoomLevelFixed;
+					} else {
+						return this._mainMap.getZoom();
+					}
+				}
+			},
+			_decideMinimized: function () {
+				if (this._userToggledDisplay) {
+					return this._minimized;
+				}
+				if (this.options.autoToggleDisplay) {
+					if (this._mainMap.getBounds().contains(this._miniMap.getBounds())) {
+						return true;
+					}
+					return false;
+				}
+				return this._minimized;
+			},
+			_isInteger: function (value) {
+				return typeof value === 'number';
+			},
+			_isDefined: function (value) {
+				return typeof value !== 'undefined';
+			},
+			_onToggle: function () {
+				L.Util.requestAnimFrame(function () {
+					L.DomEvent.on(this._container, 'transitionend', this._fireToggleEvents, this);
+					if (!L.Browser.any3d) {
+						L.Util.requestAnimFrame(this._fireToggleEvents, this);
+					}
+				}, this);
+			},
+			_fireToggleEvents: function () {
+				L.DomEvent.off(this._container, 'transitionend', this._fireToggleEvents, this);
+				let data = { minimized: this._minimized };
+				this.fire(this._minimized ? 'minimize' : 'restore', data);
+				this.fire('toggle', data);
+			}
+		});
+		L.Map.mergeOptions({
+			miniMapControl: false
+		});
+		L.Map.addInitHook(function () {
+			if (this.options.miniMapControl) {
+				this.miniMapControl = (new MiniMap()).addTo(this);
+			}
+		});
+		return MiniMap;
+	}, window));
