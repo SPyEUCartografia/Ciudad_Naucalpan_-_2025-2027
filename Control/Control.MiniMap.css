@@ -1,0 +1,120 @@
+/*
+ * Control.MiniMap.css
+ * Estilos del minimapa para el proyecto Plantilla.
+ *
+ * Mantiene la apariencia institucional del geovisor:
+ * vino (#3E0E1C), fondo blanco y sombra en tonos vino.
+ */
+
+/* --------------------------------------------------
+   Contenedor principal del minimapa
+   -------------------------------------------------- */
+
+.leaflet-control-minimap {
+	background-color: #ffffff;
+	border: 3.5px solid rgba(80, 0, 15, 0.85);
+	border-radius: 5px;
+	box-shadow: 0 1px 5px rgba(167, 44, 67, 0.5);
+	transition: all 0.6s ease;
+}
+
+/* --------------------------------------------------
+   Botón para mostrar u ocultar el minimapa
+   -------------------------------------------------- */
+
+.leaflet-control-minimap a {
+	z-index: 99999;
+	background-color: #cacaca;
+	background-repeat: no-repeat;
+	transition: all 0.6s ease;
+}
+
+/*
+ * Orientación del botón cuando el minimapa está minimizado.
+ * La rotación depende de la esquina donde se encuentre
+ * el control.
+ */
+
+.leaflet-control-minimap a.minimized-bottomright {
+	transform: rotate(180deg);
+	border-radius: 0;
+}
+
+.leaflet-control-minimap a.minimized-topleft {
+	transform: rotate(0deg);
+	border-radius: 0;
+}
+
+.leaflet-control-minimap a.minimized-bottomleft {
+	transform: rotate(270deg);
+	border-radius: 0;
+}
+
+.leaflet-control-minimap a.minimized-topright {
+	transform: rotate(90deg);
+	border-radius: 0;
+}
+
+/* --------------------------------------------------
+   Icono del botón de minimizar / restaurar
+   -------------------------------------------------- */
+
+.leaflet-control-minimap-toggle-display {
+	position: absolute;
+	background-image: url("../Icon/Control.MiniMap.svg");
+	background-size: cover;
+	border-radius: 3px 0 0 0;
+}
+
+/* Imagen alternativa para versiones antiguas de Internet Explorer. */
+
+.leaflet-oldie .leaflet-control-minimap-toggle-display {
+	background-image: url("../Icon/Control.MiniMap.png");
+}
+
+/* --------------------------------------------------
+   Posición y orientación del botón según la esquina
+   -------------------------------------------------- */
+
+/* Esquina inferior derecha. */
+.leaflet-control-minimap-toggle-display-bottomright {
+	right: 0;
+	bottom: 0;
+}
+
+/* Esquina superior izquierda. */
+.leaflet-control-minimap-toggle-display-topleft {
+	top: 0;
+	left: 0;
+	transform: rotate(180deg);
+}
+
+/* Esquina inferior izquierda. */
+.leaflet-control-minimap-toggle-display-bottomleft {
+	bottom: 0;
+	left: 0;
+	transform: rotate(90deg);
+}
+
+/* Esquina superior derecha. */
+.leaflet-control-minimap-toggle-display-topright {
+	top: 0;
+	right: 0;
+	transform: rotate(270deg);
+}
+
+/* --------------------------------------------------
+   Compatibilidad con versiones antiguas de Internet Explorer
+   -------------------------------------------------- */
+
+.leaflet-oldie .leaflet-control-minimap {
+	border: 5px solid #ffffff;
+}
+
+.leaflet-oldie .leaflet-control-minimap a {
+	background-color: #ffffff;
+}
+
+.leaflet-oldie .leaflet-control-minimap a.minimized {
+	filter: progid:DXImageTransform.Microsoft.BasicImage(rotation=2);
+}

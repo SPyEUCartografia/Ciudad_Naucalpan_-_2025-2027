@@ -1,0 +1,43 @@
+/* =========================================================
+   CONTROL DE PANTALLA COMPLETA
+   Proyecto: Plantilla
+
+   El icono SVG se almacena en ../Icon/
+   ========================================================= */
+
+.fullscreen-icon {
+	background-image: url("../Icon/Control.FullScreen.svg");
+	background-size: 26px 52px;
+}
+
+/* Estado activo: salir de pantalla completa */
+.fullscreen-icon.leaflet-fullscreen-on {
+	background-position: 0 -26px;
+}
+
+/* Ajustes para dispositivos táctiles */
+.leaflet-touch .fullscreen-icon {
+	background-position: 2px 2px;
+}
+
+.leaflet-touch .fullscreen-icon.leaflet-fullscreen-on {
+	background-position: 2px -24px;
+}
+
+/* Pantalla completa nativa */
+.leaflet-container:fullscreen,
+.leaflet-container:-webkit-full-screen {
+	width: 100% !important;
+	height: 100% !important;
+	z-index: 99999;
+}
+
+/* Pantalla completa simulada (cuando el navegador no dispone
+   de la API nativa o se fuerza mediante la configuración) */
+.leaflet-pseudo-fullscreen {
+	position: fixed !important;
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	z-index: 99999;
+}
