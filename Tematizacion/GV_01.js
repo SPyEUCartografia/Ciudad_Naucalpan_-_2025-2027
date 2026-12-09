@@ -11,10 +11,10 @@ let esrisat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/
 let esrigray = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
     attribution: '© <a href="https://www.openstreetmap.org/about">OpenStreetMap</a> | © <a href="https://www.hotosm.org/">Humanitarian</a> | © <a href="https://www.esri.com/es-es/home">ESRI</a> | © <a href="https://stadiamaps.com/">Stadia Maps</a> | © <a href="https://github.com/Mr-Urbanist-MX">Mr Urbanist MX</a> | contributors'
 });
-let stadiaw = L.tileLayer('https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png?api_key=ce20f2ba-2761-4d59-a56a-d8f38427bb89', {
+let stadiaw = L.tileLayer('https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png?api_key=${ce20f2ba-2761-4d59-a56a-d8f38427bb89}', {
     attribution: '© <a href="https://www.openstreetmap.org/about">OpenStreetMap</a> | © <a href="https://www.hotosm.org/">Humanitarian</a> | © <a href="https://www.esri.com/es-es/home">ESRI</a> | © <a href="https://stadiamaps.com/">Stadia Maps</a> | © <a href="https://github.com/Mr-Urbanist-MX">Mr Urbanist MX</a> | contributors'
 });
-let stadiab = L.tileLayer('https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png?api_key=ce20f2ba-2761-4d59-a56a-d8f38427bb89', {
+let stadiab = L.tileLayer('https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png?api_key=${ce20f2ba-2761-4d59-a56a-d8f38427bb89}', {
     attribution: '© <a href="https://www.openstreetmap.org/about">OpenStreetMap</a> | © <a href="https://www.hotosm.org/">Humanitarian</a> | © <a href="https://www.esri.com/es-es/home">ESRI</a> | © <a href="https://stadiamaps.com/">Stadia Maps</a> | © <a href="https://github.com/Mr-Urbanist-MX">Mr Urbanist MX</a> | contributors'
 });
 //  CONFIGURACIÓN LIENZO //
