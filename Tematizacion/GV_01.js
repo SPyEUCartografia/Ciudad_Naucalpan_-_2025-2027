@@ -19,7 +19,7 @@ let stadiab = L.tileLayer('https://tiles.stadiamaps.com/tiles/alidade_smooth_dar
 });
 //  CONFIGURACIÓN LIENZO //
 let map = L.map('map', {
-    layers: [stadiaw],
+    layers: [hdm],
     tap: false,
     center: new L.LatLng(19.4750, -99.3050),
     zoom: 12,
